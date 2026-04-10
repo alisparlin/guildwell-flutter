@@ -1,3 +1,9 @@
+# Local configuration (never commit real API keys or tokens)
+.env
+
+# IDE
+.idea/
+
 # Miscellaneous
 *.class
 *.lock

@@ -1,0 +1,55 @@
+name: guildwell
+description: Guildwell client mobile app — mirrors the webclient portal for clients and companies.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # Routing
+  go_router: ^14.2.0
+
+  # HTTP
+  dio: ^5.4.3+1
+
+  # Secure token storage
+  flutter_secure_storage: ^9.2.2
+
+  # Local preferences
+  shared_preferences: ^2.3.0
+
+  # Environment variables
+  flutter_dotenv: ^5.1.0
+
+  # WebView for Sumsub KYC
+  webview_flutter: ^4.8.0
+
+  # Date formatting
+  intl: ^0.19.0
+
+  # QR code for 2FA setup display
+  qr_flutter: ^4.1.0
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.11
+  riverpod_generator: ^2.4.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
+    - assets/images/
