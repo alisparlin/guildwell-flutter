@@ -11,6 +11,7 @@ import 'screens/transactions_screen.dart';
 import 'screens/spot_trading_screen.dart';
 import 'screens/kyc_screen.dart';
 import 'screens/documents_screen.dart';
+import 'screens/terms_screen.dart';
 import 'screens/treasury/treasury_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -38,7 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!isLoggedIn && location != '/login') return '/login';
 
       // If logged in and landing on /login, go to home
-      if (isLoggedIn && location == '/login') return '/home';
+      if (isLoggedIn && location == '/login') return '/account';
 
       // Permission guards for restricted routes
       if (isLoggedIn) {
@@ -88,6 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/treasury',
         builder: (context, state) => const TreasuryScreen(),
+      ),
+      GoRoute(
+        path: '/terms',
+        builder: (context, state) => const TermsScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

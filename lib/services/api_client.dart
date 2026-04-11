@@ -33,13 +33,33 @@ class ApiClient {
   static String _extractError(DioException e) {
     final data = e.response?.data;
     if (data is Map) {
+      // FastAPI validation errors: {"detail": [{"loc": [...], "msg": "...", "type": "..."}]}
       final detail = data['detail'];
-      if (detail is String) return detail;
+      if (detail is String && detail.isNotEmpty) return detail;
+      if (detail is List && detail.isNotEmpty) {
+        final messages = detail
+            .whereType<Map>()
+            .map((d) {
+              final loc = (d['loc'] as List?)?.skip(1).join(' → ') ?? '';
+              final msg = d['msg']?.toString() ?? '';
+              return loc.isNotEmpty ? '$loc: $msg' : msg;
+            })
+            .where((s) => s.isNotEmpty)
+            .join('\n');
+        if (messages.isNotEmpty) return messages;
+      }
       if (detail is Map && detail['message'] != null) return detail['message'] as String;
       final msg = data['message'];
-      if (msg is String) return msg;
+      if (msg is String && msg.isNotEmpty) return msg;
+      // Last resort: dump the whole response body as a string
+      final status = e.response?.statusCode;
+      return 'Server error${status != null ? ' ($status)' : ''}: ${data.toString()}';
     }
-    return e.message ?? 'Request failed';
+    if (data is String && data.isNotEmpty) return data;
+    final status = e.response?.statusCode;
+    return e.message?.isNotEmpty == true
+        ? e.message!
+        : 'Request failed${status != null ? ' (HTTP $status)' : ''}';
   }
 
   static Future<T> _wrap<T>(Future<T> Function() fn) async {
@@ -57,7 +77,6 @@ class ApiClient {
         final res = await _dio.post(ApiConfig.login, data: {
           'username': username,
           'password': password,
-          'interface': 'webclient',
         });
         return LoginResponse.fromJson(res.data as Map<String, dynamic>);
       });
@@ -239,6 +258,13 @@ class ApiClient {
       });
 
   // ── Trading ───────────────────────────────────────────────────────────────
+
+  static Future<List<dynamic>> fetchTradingHistory(String token, {bool isCompany = false}) =>
+      _wrap(() async {
+        final endpoint = isCompany ? ApiConfig.companyTradingHistory : ApiConfig.tradingHistory;
+        final res = await _dio.get(endpoint, options: _authOpts(token));
+        return res.data as List<dynamic>;
+      });
 
   static Future<Map<String, dynamic>> fetchTradingAccount(String token, {bool isCompany = false}) =>
       _wrap(() async {

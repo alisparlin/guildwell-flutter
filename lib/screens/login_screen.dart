@@ -58,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         });
         return;
       }
-      if (mounted) context.go('/home');
+      if (mounted) context.go('/account');
     } catch (e) {
       setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; });
     }
@@ -69,7 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       await ref.read(authProvider.notifier).verify2fa(_tempToken!, _codeCtrl.text.trim());
-      if (mounted) context.go('/home');
+      if (mounted) context.go('/account');
     } catch (e) {
       setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; });
     }
